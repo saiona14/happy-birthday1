@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Днем Рождения!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #ff69b4;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Ориентация */
+        .orientation-warning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: #ff69b4;
+            text-align: center;
+            padding: 20px;
+            border: 3px solid #ff69b4;
+        }
+
+        .orientation-warning i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #ff1493;
+        }
+
+        .orientation-warning p {
+            font-size: 20px;
+            line-height: 1.5;
+            text-shadow: 0 0 10px #ff69b4;
+        }
+
+        /* Матричный эффект с непрерывными словами */
+        .matrix-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .word-row {
+            position: absolute;
+            top: -50px;
+            white-space: nowrap;
+            animation: fall linear forwards;
+        }
+
+        .matrix-word {
+            display: inline-block;
+            color: #ff69b4;
+            font-size: 24px;
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff1493;
+            margin-right: 40px;
+            padding: 5px 0;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* Основной контент */
+        .container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Пиксельный счетчик */
+        .countdown {
+            font-size: 120px;
+            color: #ff1493;
+            text-shadow:
+                2px 2px 0 #ff69b4,
+                4px 4px 0 #000,
+                6px 6px 0 #c71585;
+            display: none;
+            font-weight: 900;
+            letter-spacing: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* GIF поздравление */
+        .birthday-gif {
+            display: none;
+            max-width: 90%;
+            max-height: 70vh;
+            border: 3px solid #ff69b4;
+            box-shadow: 0 0 30px #ff69b4, 0 0 60px #ff1493;
+        }
+
+        /* Книга */
+        .book-container {
+            display: none;
+            perspective: 1000px;
+            margin-top: 20px;
+        }
+
+        .book {
+            width: 300px;
+            height: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: #111;
+            border: 3px solid #ff69b4;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            backface-visibility: hidden;
+            transform-origin: left center;
+            transition: transform 1s;
+            box-shadow: 0 0 20px #ff69b4;
+        }
+
+        .page-content {
+            color: #ff69b4;
+            font-size: 16px;
+            line-height: 1.6;
+            text-shadow: 0 0 5px #ff1493;
+        }
+
+        .page-content h2 {
+            color: #ff1493;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff1493;
+        }
+
+        .page img {
+            max-width: 80%;
+            max-height: 200px;
+            margin: 10px 0;
+            border: 2px solid #ff1493;
+            box-shadow: 0 0 10px #ff1493;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            color: #000;
+            border: none;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            text-shadow: 0 0 5px #000;
+            box-shadow: 0 0 10px #ff69b4;
+        }
+
+        .next-btn:hover {
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            box-shadow: 0 0 15px #ff1493;
+        }
+
+        /* Салют */
+        .firework {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        /* Глитч эффект для цифр */
+        @keyframes glitch {
+            0% {
+                transform: translate(0);
+            }
+
+            20% {
+                transform: translate(-2px, 2px);
+            }
+
+            40% {
+                transform: translate(-2px, -2px);
+            }
+
+            60% {
+                transform: translate(2px, 2px);
+            }
+
+            80% {
+                transform: translate(2px, -2px);
+            }
+
+            100% {
+                transform: translate(0);
+            }
+        }
+
+        .glitch {
+            animation: glitch 0.3s infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Предупреждение об ориентации -->
+    <div class="orientation-warning" id="orientationWarning">
+        <i>📱</i>
+        <p>ПОВЕРНИТЕ УСТРОЙСТВО<br>В ГОРИЗОНТАЛЬНОЕ ПОЛОЖЕНИЕ</p>
+        <p style="margin-top: 20px; font-size: 16px; color: #ff1493;">🎂 HAPPY BIRTHDAY 🎂</p>
+    </div>
+
+    <!-- Матричный эффект -->
+    <div class="matrix-container" id="matrixContainer"></div>
+
+    <!-- Основной контент -->
+    <div class="container" id="mainContainer">
+        <!-- Счетчик -->
+        <div class="countdown" id="countdown">3</div>
+
+        <!-- GIF поздравление -->
+        <img class="birthday-gif" id="birthdayGif"
+            src="https://i.pinimg.com/originals/c1/65/7c/c1657ca8a7671190e6e49711e2500b7f.gif" alt="Happy Birthday">
+
+        <!-- Книга -->
+        <div class="book-container" id="bookContainer">
+            <div class="book">
+                <div class="page" id="page1">
+                    <div class="page-content">
+                        <h2>С ДНЕМ РОЖДЕНИЯ!</h2>
+                        <p>Этот особенный день создан для тебя!</p>
+                        <img src="https://i.pinimg.com/originals/c1/65/7c/c1657ca8a7671190e6e49711e2500b7f.gif"
+                            alt="Celebration">
+                        <p>Пусть этот день запомнится навсегда!</p>
+                    </div>
+                    <button class="next-btn" onclick="nextPage()">▶ ДАЛЕЕ</button>
+                </div>
+
+                <div class="page" id="page2" style="display: none;">
+                    <div class="page-content">
+                        <h2>✨ ПОЖЕЛАНИЯ ✨</h2>
+                        <p>Желаю счастья, здоровья, удачи и исполнения всех желаний!</p>
+                        <p>Пусть каждый день приносит радость и новые возможности!</p>
+                        <p>Сияй ярче звезд! 🌟</p>
+                    </div>
+                    <button class="next-btn" onclick="nextPage()">▶ ДАЛЕЕ</button>
+                </div>
+
+                <div class="page" id="page3" style="display: none;">
+                    <div class="page-content">
+                        <h2>🎁 ФИНАЛ 🎁</h2>
+                        <p>Спасибо, что ты есть!</p>
+                        <p style="font-size: 24px; margin-top: 20px;">🎂 🎉 🎁 💝</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Проверка ориентации
+        function checkOrientation() {
+            const warning = document.getElementById('orientationWarning');
+            const mainContainer = document.getElementById('mainContainer');
+
+            if (window.innerWidth > window.innerHeight) {
+                // Горизонтальная ориентация
+                warning.style.display = 'none';
+                mainContainer.style.display = 'flex';
+                startMatrixEffect();
+                startBirthdaySequence();
+            } else {
+                // Вертикальная ориентация
+                warning.style.display = 'flex';
+                mainContainer.style.display = 'none';
+            }
+        }
+
+        // Слушатель изменения ориентации
+        window.addEventListener('resize', checkOrientation);
+        window.addEventListener('orientationchange', checkOrientation);
+
+        // Матричный эффект с непрерывными строками слов
+        function startMatrixEffect() {
+            const container = document.getElementById('matrixContainer');
+            const pinkShades = ['#ff69b4', '#ff1493', '#ff85b3', '#ff97c1', '#dc143c', '#c71585'];
+
+            function createWordRow() {
+                const row = document.createElement('div');
+                row.className = 'word-row';
+
+                // Случайная позиция по горизонтали (но близко к началу)
+                const leftPosition = -Math.random() * 500;
+                row.style.left = leftPosition + 'px';
+
+                // Случайная скорость падения
+                const duration = 6 + Math.random() * 4;
+                row.style.animationDuration = duration + 's';
+
+                // Создаем много повторяющихся слов для заполнения всей ширины
+                const wordsNeeded = Math.ceil(window.innerWidth / 150) + 5;
+
+                for (let i = 0; i < wordsNeeded; i++) {
+                    const word = document.createElement('span');
+                    word.className = 'matrix-word';
+                    word.textContent = 'HAPPY BIRTHDAY';
+
+                    // Случайный оттенок розового
+                    const color = pinkShades[Math.floor(Math.random() * pinkShades.length)];
+                    word.style.color = color;
+
+                    // Делаем некоторые слова ярче
+                    if (Math.random() > 0.6) {
+                        word.style.textShadow = `0 0 15px ${color}, 0 0 30px #ff1493`;
+                        word.style.fontWeight = '900';
+                    }
+
+                    // Случайный размер
+                    const size = 20 + Math.random() * 12;
+                    word.style.fontSize = size + 'px';
+
+                    row.appendChild(word);
+                }
+
+                container.appendChild(row);
+
+                // Удаляем строку после анимации
+                setTimeout(() => {
+                    if (row.parentNode) {
+                        row.parentNode.removeChild(row);
+                    }
+                }, duration * 1000 + 1000);
+            }
+
+            // Создаем много строк сразу для плотного заполнения
+            for (let i = 0; i < 15; i++) {
+                setTimeout(createWordRow, i * 300);
+            }
+
+            // Продолжаем создавать строки
+            setInterval(createWordRow, 500);
+        }
+
+        // Основная последовательность
+        function startBirthdaySequence() {
+            setTimeout(() => {
+                startCountdown();
+            }, 3000);
+        }
+
+        // Обратный отсчет с пиксельным эффектом
+        function startCountdown() {
+            const countdown = document.getElementById('countdown');
+            countdown.style.display = 'block';
+
+            let count = 3;
+            const countInterval = setInterval(() => {
+                // Добавляем глитч-эффект
+                countdown.classList.add('glitch');
+                setTimeout(() => {
+                    countdown.classList.remove('glitch');
+                }, 300);
+
+                countdown.textContent = count;
+
+                if (count === 0) {
+                    clearInterval(countInterval);
+                    countdown.style.display = 'none';
+                    showBirthdayGif();
+                }
+                count--;
+            }, 1000);
+        }
+
+        // Показ GIF
+        function showBirthdayGif() {
+            const birthdayGif = document.getElementById('birthdayGif');
+            birthdayGif.style.display = 'block';
+
+            // Запускаем салют
+            startFireworks();
+
+            setTimeout(() => {
+                birthdayGif.style.display = 'none';
+                showBook();
+            }, 5000);
+        }
+
+        // Салют в розовой гамме
+        function startFireworks() {
+            const colors = ['#ff69b4', '#ff1493', '#ff85b3', '#dc143c', '#ff97c1', '#c71585'];
+
+            function createFirework() {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                firework.style.left = Math.random() * 100 + 'vw';
+                firework.style.top = Math.random() * 100 + 'vh';
+
+                for (let i = 0; i < 25; i++) {
+                    const particle = document.createElement('div');
+                    particle.style.position = 'absolute';
+                    particle.style.width = '6px';
+                    particle.style.height = '6px';
+                    particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    particle.style.borderRadius = '50%';
+                    particle.style.boxShadow = '0 0 8px currentColor';
+
+                    const angle = (i / 25) * Math.PI * 2;
+                    const distance = 60 + Math.random() * 70;
+                    const duration = 1.2 + Math.random() * 0.8;
+
+                    particle.style.transform = `translate(0, 0)`;
+                    particle.style.transition = `all ${duration}s ease-out`;
+
+                    firework.appendChild(particle);
+
+                    // Анимация разлета частиц
+                    setTimeout(() => {
+                        particle.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px)`;
+                        particle.style.opacity = '0';
+                    }, 10);
+                }
+
+                document.body.appendChild(firework);
+
+                // Удаляем салют после анимации
+                setTimeout(() => {
+                    firework.remove();
+                }, 2500);
+            }
+
+            // Запускаем несколько салютов
+            for (let i = 0; i < 12; i++) {
+                setTimeout(createFirework, i * 400);
+            }
+        }
+
+        // Показ книги
+        function showBook() {
+            const bookContainer = document.getElementById('bookContainer');
+            bookContainer.style.display = 'block';
+        }
+
+        // Перелистывание страниц
+        let currentPage = 1;
+
+        function nextPage() {
+            const currentPageEl = document.getElementById('page' + currentPage);
+            const nextPageEl = document.getElementById('page' + (currentPage + 1));
+
+            if (nextPageEl) {
+                currentPageEl.style.display = 'none';
+                nextPageEl.style.display = 'flex';
+                currentPage++;
+
+                // Запускаем небольшой салют при перелистывании
+                if (currentPage < 3) {
+                    startFireworks();
+                }
+            }
+        }
+
+        // Проверяем ориентацию при загрузке
+        checkOrientation();
+    </script>
+</body>
+
+</html>
